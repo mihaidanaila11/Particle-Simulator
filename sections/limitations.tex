@@ -1,0 +1,8 @@
+\section{Limitări}
+
+În ciuda performanțelor ridicate, implementarea actuală prezintă câteva limitări:
+\begin{itemize}
+    \item \textbf{Complexitatea $O(N^2)$:} Deși GPU-ul ascunde această complexitate pentru un număr moderat de particule, simularea va deveni ineficientă pentru milioane de entități fără o structură de date spațială.
+    \item \textbf{Precizia Numerică:} Utilizarea integrării Euler simple poate duce la instabilități în cazul unor forțe foarte mari sau a unor valori extreme pentru \texttt{deltaTime}.
+    \item \textbf{Interacțiunea cu Mediul:} Simularea este limitată la un spațiu 2D plan, fără a lua în calcul coliziuni cu obiecte statice complexe sau variații de adâncime.
+\end{itemize}

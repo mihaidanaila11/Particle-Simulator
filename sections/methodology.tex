@@ -1,0 +1,37 @@
+\section{Metodologie}
+
+Implementarea simulatorului se bazează pe o arhitectură hibridă, unde managementul resurselor și interfața utilizator sunt gestionate pe CPU (Unity C#), în timp ce simularea fizică și randarea sunt realizate integral pe GPU.
+
+\subsection{Structura Datelor}
+Fiecare particulă (Boid) este reprezentată printr-o structură de date compactă, optimizată pentru memoria GPU:
+\begin{verbatim}
+struct Particle {
+    float3 position;
+    float3 velocity;
+    float3 acceleration;
+};
+\end{verbatim}
+Aceste date sunt stocate într-un \texttt{RWStructuredBuffer}, permițând accesul rapid de citire/scriere din Compute Shader.
+
+\subsection{Algoritmul pe GPU}
+Calculul forțelor se realizează în kernel-ul \texttt{CSMain}, care procesează particulele în grupuri de câte 256 de thread-uri. Pentru fiecare particulă, se iterează prin restul populației pentru a identifica vecinii aflați în \texttt{neighborRadius}. Complexitatea actuală este $O(N^2)$, dar datorită paralelizării masive, GPU-ul poate gestiona peste 20.000 de particule la 60+ FPS.
+
+Regulile sunt aplicate prin sumarea vectorilor de forță:
+\begin{itemize}
+    \item \textbf{Separation:} $\vec{F}_s = \sum \frac{\vec{P}_{boid} - \vec{P}_{other}}{dist^2}$
+    \item \textbf{Alignment:} $\vec{V}_{avg} = \frac{1}{n} \sum \vec{V}_{other}$
+    \item \textbf{Cohesion:} $\vec{P}_{center} = \frac{1}{n} \sum \vec{P}_{other}$
+\end{itemize}
+
+\subsection{Integrare și Fizică}
+Pentru actualizarea mișcării se folosește integrarea Euler explicită:
+\begin{equation}
+    \vec{V}_{t+1} = \vec{V}_t + \vec{A}_t \cdot \Delta t
+\end{equation}
+\begin{equation}
+    \vec{P}_{t+1} = \vec{P}_t + \vec{V}_{t+1} \cdot \Delta t
+\end{equation}
+Sunt implementate de asemenea mecanisme de \textit{screen wrapping} (particulele care ies din ecran reapar pe partea opusă) și un coeficient de \textit{drag} (frecare) pentru stabilitatea simulării.
+
+\subsection{Randarea Procedurală}
+În loc să utilizăm obiecte Unity de tip GameObject (care ar introduce un overhead masiv pe CPU), folosim \texttt{Graphics.DrawMeshInstancedProcedural}. Această metodă trimite o singură comandă de desenare către GPU pentru toate cele $N$ particule, unde un Shader de suprafață citește pozițiile direct din buffer-ul de simulare. Mărimea și culoarea particulelor sunt ajustate dinamic în funcție de viteza acestora.

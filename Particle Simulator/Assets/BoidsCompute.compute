@@ -1,0 +1,111 @@
+#pragma kernel CSMain
+
+struct Particle
+{
+    float3 position;
+    float3 velocity;
+    float3 acceleration;
+};
+
+RWStructuredBuffer<Particle> particleBuffer;
+
+float deltaTime;
+float separationWeight;
+float alignmentWeight;
+float cohesionWeight;
+float maxSpeed;
+float neighborRadius;
+float3 targetPosition;
+float targetWeight;
+int particleCount;
+
+float hash(uint x) {
+        x = ((x >> 16) ^ x) * 0x45d9f3b;
+        x = ((x >> 16) ^ x) * 0x45d9f3b;
+        x = (x >> 16) ^ x;
+        return (float)x / 4294967295.0;
+    }
+
+[numthreads(256, 1, 1)]
+void CSMain (uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)particleCount) return;
+
+    Particle boid = particleBuffer[id.x];
+
+    float3 separation = float3(0, 0, 0);
+    float3 alignment = float3(0, 0, 0);
+    float3 cohesion = float3(0, 0, 0);
+    int neighborCount = 0;
+
+    
+    for (int i = 0; i < particleCount; i++)
+    {
+        if ((uint)i == id.x) continue;
+
+        Particle other = particleBuffer[i];
+        float dist = distance(boid.position, other.position);
+        
+        if (dist > 0 && dist < neighborRadius)
+        {
+            separation += (boid.position - other.position) / (dist * dist);
+            alignment += other.velocity;
+            cohesion += other.position;
+            neighborCount++;
+        }
+    }
+
+    if (neighborCount > 0)
+    {
+        alignment /= neighborCount;
+        cohesion = (cohesion / neighborCount) - boid.position;
+    }
+
+    boid.acceleration += separation * separationWeight;
+    boid.acceleration += alignment * alignmentWeight;
+    boid.acceleration += cohesion * cohesionWeight;
+
+    float limit = 20.0; 
+    
+    if (boid.position.x > limit) boid.position.x = -limit;
+    else if (boid.position.x < -limit) boid.position.x = limit;
+
+    if (boid.position.y > limit) boid.position.y = -limit;
+    else if (boid.position.y < -limit) boid.position.y = limit;
+
+    boid.velocity += boid.acceleration * deltaTime;
+    
+    
+    float speed = length(boid.velocity);
+    if (speed > maxSpeed)
+    {
+        boid.velocity = (boid.velocity / speed) * maxSpeed;
+    }
+
+    boid.position += boid.velocity * deltaTime;
+    boid.acceleration = float3(0, 0, 0);
+
+    boid.position.z = 0.0;
+    boid.velocity.z = 0.0;
+
+    
+    float r = hash(id.x + (uint)(deltaTime * 1000.0));
+    float probability = 0.2f;
+    if (r < probability) 
+    {
+        boid.velocity += normalize(boid.velocity + float3(hash(id.x) - 0.5, hash(id.x + 1) - 0.5, 0)) * maxSpeed * 0.5;
+    }
+
+    boid.velocity *= 0.998;
+
+    float3 dirToTarget = targetPosition - boid.position;
+    float distToTarget = length(dirToTarget);
+
+    if (distToTarget > 0 && targetWeight > 0)
+    {
+        
+        boid.acceleration += normalize(dirToTarget) * targetWeight;
+    }
+    
+    particleBuffer[id.x] = boid;
+}

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: db8476fbf8f19a958a6c015b5e17c3a2
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - boidsComputeShader: {fileID: 7200000, guid: bf203cb818b1fb3839b9ab28eca9640d, type: 3}
+  - particleMaterial: {fileID: 2100000, guid: 8ac882bc6851d235aa3e409474fe1ad9, type: 2}
+  - particleMesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

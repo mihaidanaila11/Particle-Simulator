@@ -1,0 +1,12 @@
+\section{Lucrări Conexe}
+
+Algoritmul original "Boids" se bazează pe trei reguli fundamentale:
+\begin{itemize}
+    \item \textbf{Separație:} Evitarea coliziunilor cu vecinii apropiați.
+    \item \textbf{Aliniere:} Potrivirea vitezei și direcției cu vecinii din proximitate.
+    \item \textbf{Coeziune:} Deplasarea către centrul de masă al grupului local.
+\end{itemize}
+
+Cercetările recente s-au concentrat pe optimizarea acestui algoritm folosind structuri de date spațiale precum grile uniforme sau arbori (Octrees/kd-trees) pentru a reduce complexitatea de la $O(N^2)$ la $O(N \log N)$ sau chiar $O(N)$. Implementările pe GPU, precum cea prezentată în acest proiect, utilizează modelul de execuție SIMD (Single Instruction, Multiple Data) pentru a procesa mii de particule simultan.
+
+În industria jocurilor video, tehnici similare sunt folosite pentru simularea mulțimilor (crowd simulation), sistemelor de particule meteorologice (ploaie, zăpadă) și a efectelor vizuale complexe (fum, foc). Unity, prin intermediul sistemului său de Compute Shaders, oferă un mediu accesibil pentru implementarea acestor algoritmi paraleli.
